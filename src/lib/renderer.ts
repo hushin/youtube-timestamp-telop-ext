@@ -1,6 +1,8 @@
 import type { ActiveTelop, TimestampComment, TelopConfig } from './types';
 
 const FRAME_INTERVAL = 1000 / 24; // 24fps ≈ 41.67ms
+const TOP_MARGIN_RATIO = 0.25;
+const MIN_TOP_MARGIN = 10;
 
 export class TelopRenderer {
   private container: HTMLDivElement | null = null;
@@ -54,9 +56,8 @@ export class TelopRenderer {
     const textWidth = el.offsetWidth;
     const containerWidth = this.container.offsetWidth;
 
-    const lane = this.getAvailableLane();
-    const lineHeight = fontSize * 1.4;
-    el.style.top = `${this.getLaneY(lane, lineHeight)}px`;
+    const lane = this.getAvailableLane(fontSize);
+    el.style.top = `${this.getLaneY(lane, fontSize)}px`;
     el.style.left = `${containerWidth}px`;
     el.style.visibility = '';
 
@@ -127,29 +128,38 @@ export class TelopRenderer {
     return (this.config.fontSize / 720) * containerWidth;
   }
 
-  /**
-   * レーンインデックスからy座標(px)を計算する。
-   * - 1周目(index < numLanesFirst): 範囲内の通常位置
-   * - 2周目(index >= numLanesFirst): コンテナ全体を使い、lineHeight/2 ずらす
-   */
-  private getLaneY(laneIndex: number, lineHeight: number): number {
+  /** レーン配置のメトリクスを計算する */
+  private getLaneMetrics(fontSize: number): {
+    topMargin: number;
+    lineHeight: number;
+    numLanesFirst: number;
+    numLanesSecond: number;
+  } {
     const containerHeight = this.container?.offsetHeight ?? 600;
-    const numLanesFirst = Math.max(1, Math.floor(containerHeight / lineHeight));
-    if (laneIndex < numLanesFirst) {
-      return laneIndex * lineHeight;
-    }
-    const secondIndex = laneIndex - numLanesFirst;
-    return secondIndex * lineHeight + lineHeight / 2;
+    const lineHeight = fontSize * 1.4;
+    const topMargin = Math.max(MIN_TOP_MARGIN, fontSize * TOP_MARGIN_RATIO);
+    const availableHeight = Math.max(lineHeight, containerHeight - topMargin);
+    const numLanesFirst = Math.max(1, Math.floor(availableHeight / lineHeight));
+    const numLanesSecond = Math.max(1, Math.floor((availableHeight - lineHeight / 2) / lineHeight));
+    return { topMargin, lineHeight, numLanesFirst, numLanesSecond };
   }
 
-  private getAvailableLane(): number {
-    const containerHeight = this.container?.offsetHeight ?? 600;
-    const lineHeight = this.getActualFontSize() * 1.4;
+  /**
+   * レーンインデックスからy座標(px)を計算する。
+   * - 1周目(index < numLanesFirst): 上部余白を確保した通常位置
+   * - 2周目(index >= numLanesFirst): コンテナ全体を使い、lineHeight/2 ずらす
+   */
+  private getLaneY(laneIndex: number, fontSize: number): number {
+    const { topMargin, lineHeight, numLanesFirst } = this.getLaneMetrics(fontSize);
+    if (laneIndex < numLanesFirst) {
+      return topMargin + laneIndex * lineHeight;
+    }
+    const secondIndex = laneIndex - numLanesFirst;
+    return topMargin + secondIndex * lineHeight + lineHeight / 2;
+  }
 
-    // 1周目: 制限されたレーン数
-    const numLanesFirst = Math.max(1, Math.floor(containerHeight / lineHeight));
-    // 2周目: コンテナ全体を使ったレーン（半分ずれ）
-    const numLanesSecond = Math.max(1, Math.floor(containerHeight / lineHeight));
+  private getAvailableLane(fontSize: number): number {
+    const { numLanesFirst, numLanesSecond } = this.getLaneMetrics(fontSize);
     const totalLanes = numLanesFirst + numLanesSecond;
 
     if (this.lanes.length !== totalLanes) {
