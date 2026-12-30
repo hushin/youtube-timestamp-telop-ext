@@ -24,6 +24,7 @@ export default defineContentScript({
     let panelHost: HTMLDivElement | null = null;
     let syncIntervalId: ReturnType<typeof setInterval> | null = null;
     let layoutObserver: MutationObserver | null = null;
+    let secondaryObserver: MutationObserver | null = null;
 
     function getVideoId(): string {
       return new URLSearchParams(window.location.search).get('v') ?? '';
@@ -130,13 +131,37 @@ export default defineContentScript({
       return !!document.querySelector('ytd-watch-flexy[is-two-columns_]');
     }
 
+    function getSecondaryContainer(): HTMLElement | null {
+      return (
+        document.querySelector<HTMLElement>('#secondary-inner') ??
+        document.querySelector<HTMLElement>('#secondary')
+      );
+    }
+
+    function findChatAnchor(secondary: HTMLElement): HTMLElement | null {
+      const liveChat = secondary.querySelector<HTMLElement>('ytd-live-chat-frame');
+      const container = liveChat?.closest<HTMLElement>('#chat-container');
+      if (container && container !== secondary && secondary.contains(container)) {
+        return container;
+      }
+      if (liveChat) return liveChat;
+      return secondary.querySelector<HTMLElement>('#chat-container');
+    }
+
     function positionPanel(): void {
       if (!panelHost) return;
 
       if (isTwoColumnLayout()) {
-        const secondary = document.querySelector<HTMLElement>('#secondary-inner, #secondary');
+        const secondary = getSecondaryContainer();
         if (secondary) {
-          secondary.insertBefore(panelHost, secondary.firstChild);
+          const chatAnchor = findChatAnchor(secondary);
+          if (chatAnchor) {
+            if (chatAnchor.nextElementSibling !== panelHost) {
+              chatAnchor.after(panelHost);
+            }
+          } else if (secondary.firstElementChild !== panelHost) {
+            secondary.insertBefore(panelHost, secondary.firstChild);
+          }
           panelHost.dataset.layout = 'sidebar';
           return;
         }
@@ -145,10 +170,14 @@ export default defineContentScript({
       // デフォルト: プレーヤー下
       const belowPlayer = document.querySelector('#below, ytd-watch-metadata');
       if (belowPlayer?.parentNode) {
-        belowPlayer.parentNode.insertBefore(panelHost, belowPlayer);
+        if (panelHost.nextElementSibling !== belowPlayer) {
+          belowPlayer.parentNode.insertBefore(panelHost, belowPlayer);
+        }
       } else {
         const player = document.querySelector<HTMLElement>('#movie_player, .html5-video-player');
-        player?.parentNode?.insertBefore(panelHost, player.nextSibling);
+        if (player?.parentNode && player.nextElementSibling !== panelHost) {
+          player.parentNode.insertBefore(panelHost, player.nextSibling);
+        }
       }
       panelHost.dataset.layout = 'below';
     }
@@ -156,6 +185,8 @@ export default defineContentScript({
     function destroyPanel(): void {
       layoutObserver?.disconnect();
       layoutObserver = null;
+      secondaryObserver?.disconnect();
+      secondaryObserver = null;
       if (panelComponent) {
         void unmount(panelComponent);
         panelComponent = null;
@@ -222,6 +253,13 @@ export default defineContentScript({
           attributes: true,
           attributeFilter: ['is-two-columns_'],
         });
+      }
+
+      // サイドバー内のチャット欄の遅延挿入・移動を監視
+      const secondary = getSecondaryContainer();
+      if (secondary) {
+        secondaryObserver = new MutationObserver(positionPanel);
+        secondaryObserver.observe(secondary, { childList: true });
       }
 
       // Renderer
