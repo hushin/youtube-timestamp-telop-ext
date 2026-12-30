@@ -54,7 +54,6 @@
   justify-content: space-between;
   padding: 10px 16px;
   background: #181818;
-  border-bottom: 1px solid #272727;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -69,6 +68,54 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+#telop-panel .dp-collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  color: #f1f1f1;
+  font-family: inherit;
+  line-height: 1;
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+#telop-panel .dp-collapse-toggle:hover {
+  background: #272727;
+}
+
+#telop-panel .dp-collapse-toggle:focus-visible {
+  outline: 2px solid #6cb4ee;
+  outline-offset: 2px;
+}
+
+#telop-panel .dp-chevron {
+  flex-shrink: 0;
+  color: #aaa;
+  rotate: 0deg;
+}
+
+#telop-panel .dp-collapse-toggle:hover .dp-chevron {
+  color: #f1f1f1;
+}
+
+#telop-panel.collapsed .dp-chevron {
+  rotate: -90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #telop-panel .dp-chevron {
+    transition:
+      rotate 0.2s,
+      color 0.15s;
+  }
 }
 
 #telop-panel .dp-title {
@@ -139,7 +186,7 @@
   display: none;
   padding: 10px 16px;
   background: #141414;
-  border-bottom: 1px solid #272727;
+  border-top: 1px solid #272727;
   gap: 16px;
   flex-wrap: wrap;
   align-items: center;
@@ -211,7 +258,7 @@
   display: none;
   padding: 6px 16px;
   background: #111;
-  border-bottom: 1px solid #272727;
+  border-top: 1px solid #272727;
   font-size: 12px;
   color: #888;
   align-items: center;
@@ -245,12 +292,12 @@
 /* ----------------------------------------
    サイドバーモード（2カラムレイアウト時）
    ---------------------------------------- */
-[data-layout="sidebar"] #telop-panel {
+[data-layout='sidebar'] #telop-panel {
   margin-top: 0;
   margin-bottom: 8px;
 }
 
-[data-layout="sidebar"] .telop-comment-list {
+[data-layout='sidebar'] .telop-comment-list {
   max-height: min(600px, calc(100vh - 250px));
 }
 
@@ -258,10 +305,15 @@
    コメント一覧
    ---------------------------------------- */
 .telop-comment-list {
+  border-top: 1px solid #272727;
   max-height: 320px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: #444 #0f0f0f;
+}
+
+.telop-comment-list[hidden] {
+  display: none;
 }
 
 .telop-comment-list::-webkit-scrollbar {

@@ -24,6 +24,7 @@ export interface ActiveTelop {
 /** 永続化される設定 */
 export interface TelopConfig {
   enabled: boolean;
+  collapsed: boolean;
   fontSize: number;
   opacity: number;
   speed: number;

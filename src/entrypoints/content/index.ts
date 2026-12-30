@@ -1,6 +1,6 @@
 import { mount, unmount } from 'svelte';
 import type { TimestampComment } from '../../lib/types';
-import { loadConfig } from '../../lib/config';
+import { loadConfig, onConfigChanged } from '../../lib/config';
 import { deduplicateComments } from '../../lib/parser';
 import { fetchComments, APIError, API_ERROR_MESSAGES } from '../../lib/api';
 import { TelopRenderer } from '../../lib/renderer';
@@ -305,6 +305,13 @@ export default defineContentScript({
     }
 
     setInterval(checkUrlChange, 1000);
+
+    onConfigChanged((updated) => {
+      Object.assign(state.config, updated);
+      if (!updated.enabled) {
+        clearAll();
+      }
+    });
 
     // --- Boot ---
     if (location.href.includes('/watch')) {
