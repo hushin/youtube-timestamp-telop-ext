@@ -38,7 +38,7 @@
   </ul>
 </div>
 
-<div class="footer">v0.1.0 — YouTube Timestamp Telop Extension</div>
+<div class="footer">v0.1.1 — YouTube Timestamp Telop Extension</div>
 
 <style>
   h1 {
