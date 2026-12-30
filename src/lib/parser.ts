@@ -7,7 +7,7 @@ const TIMESTAMP_RE = /(\d{1,2}:\d{2}(?::\d{2})?)/g;
  */
 function parseTimestamp(str: string): number | null {
   const match = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-  if (!match) return null;
+  if (!match || match[1] === undefined || match[2] === undefined) return null;
 
   if (match[3] !== undefined) {
     return parseInt(match[1]) * 3600 + parseInt(match[2]) * 60 + parseInt(match[3]);
@@ -42,7 +42,9 @@ export function extractTimestampedComments(
   TIMESTAMP_RE.lastIndex = 0;
 
   while ((match = TIMESTAMP_RE.exec(commentText)) !== null) {
-    const time = parseTimestamp(match[1]);
+    const raw = match[1];
+    if (raw === undefined) continue;
+    const time = parseTimestamp(raw);
     if (time === null || time < 0) continue;
 
     let fullText = commentText.replace(TIMESTAMP_RE, '').trim();

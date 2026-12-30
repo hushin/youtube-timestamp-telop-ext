@@ -96,8 +96,9 @@ export class TelopRenderer {
         c.startTime += FRAME_INTERVAL;
       }
       for (let i = 0; i < this.lanes.length; i++) {
-        if (this.lanes[i] > now) {
-          this.lanes[i] += FRAME_INTERVAL;
+        const laneTime = this.lanes[i];
+        if (laneTime !== undefined && laneTime > now) {
+          this.lanes[i] = laneTime + FRAME_INTERVAL;
         }
       }
       return;
@@ -107,6 +108,7 @@ export class TelopRenderer {
 
     for (let i = this.activeComments.length - 1; i >= 0; i--) {
       const c = this.activeComments[i];
+      if (!c) continue;
       const progress = (now - c.startTime) / c.travelDuration;
 
       if (progress >= 1) {
@@ -158,20 +160,21 @@ export class TelopRenderer {
 
     // 1周目の空きレーンを優先
     for (let i = 0; i < numLanesFirst; i++) {
-      if (this.lanes[i] <= now) return i;
+      if ((this.lanes[i] ?? 0) <= now) return i;
     }
 
     // 1周目が全て埋まっていたら2周目の空きレーンを使う
     for (let i = numLanesFirst; i < totalLanes; i++) {
-      if (this.lanes[i] <= now) return i;
+      if ((this.lanes[i] ?? 0) <= now) return i;
     }
 
     // 全レーン埋まっていたら最も早く空くレーン
     let bestLane = 0;
     let bestTime = Infinity;
     for (let i = 0; i < totalLanes; i++) {
-      if (this.lanes[i] < bestTime) {
-        bestTime = this.lanes[i];
+      const laneTime = this.lanes[i] ?? 0;
+      if (laneTime < bestTime) {
+        bestTime = laneTime;
         bestLane = i;
       }
     }

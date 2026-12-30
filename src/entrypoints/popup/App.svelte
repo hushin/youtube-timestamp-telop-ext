@@ -14,8 +14,8 @@
 <h1>YouTube Timestamp Telop</h1>
 <p class="subtitle">タイムスタンプ付きコメント v2.1</p>
 
-<div class="api-status" class:ok={apiKeySet} class:missing={!apiKeySet}>
-  <span class="dot" class:green={apiKeySet} class:yellow={!apiKeySet}></span>
+<div class={['api-status', apiKeySet ? 'ok' : 'missing']}>
+  <span class={['dot', apiKeySet ? 'green' : 'yellow']}></span>
   <span>{apiKeySet ? 'API Key 設定済み' : 'API Key 未設定'}</span>
 </div>
 

@@ -28,7 +28,9 @@
     let best = -1
     let bestDiff = Infinity
     for (let i = 0; i < telopState.comments.length; i++) {
-      const diff = telopState.currentTime - telopState.comments[i].time
+      const comment = telopState.comments[i]
+      if (!comment) continue
+      const diff = telopState.currentTime - comment.time
       if (diff >= 0 && diff < bestDiff && diff < 5) {
         bestDiff = diff
         best = i
@@ -92,8 +94,7 @@
     <div class="dp-left">
       <span class="dp-title">タイムスタンプコメント</span>
       <span
-        class="dp-badge"
-        class:has-comments={telopState.comments.length > 0}
+        class={['dp-badge', { 'has-comments': telopState.comments.length > 0 }]}
       >
         {telopState.comments.length}件
       </span>
@@ -107,8 +108,7 @@
         コメント取得
       </button>
       <button
-        class="dp-btn"
-        class:active={telopState.config.enabled}
+        class={['dp-btn', { active: telopState.config.enabled }]}
         onclick={toggleDanmaku}
       >
         コメント {telopState.config.enabled ? 'ON' : 'OFF'}
@@ -117,7 +117,7 @@
     </div>
   </div>
 
-  <div class="telop-settings-row" class:visible={settingsVisible}>
+  <div class={['telop-settings-row', { visible: settingsVisible }]}>
     <label class="api-key-group">
       API Key
       <input
@@ -177,7 +177,7 @@
     </label>
   </div>
 
-  <div class="telop-status-bar" class:visible={telopState.statusVisible}>
+  <div class={['telop-status-bar', { visible: telopState.statusVisible }]}>
     {#if telopState.statusType === 'loading'}
       <span class="spinner"></span> {telopState.statusMessage}
     {:else if telopState.statusType === 'error'}
@@ -196,8 +196,7 @@
     {:else}
       {#each telopState.comments as comment, i}
         <div
-          class="telop-list-item"
-          class:now-playing={i === closestIndex}
+          class={['telop-list-item', { 'now-playing': i === closestIndex }]}
           onclick={() => onSeek(comment.time)}
           role="button"
           tabindex="0"
