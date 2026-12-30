@@ -314,7 +314,7 @@
   font-size: 12px;
   font-family: 'JetBrains Mono', 'Fira Code', monospace;
   font-weight: 600;
-  min-width: 52px;
+  min-width: 60px;
   flex-shrink: 0;
   padding-top: 1px;
 }
@@ -325,6 +325,7 @@
   color: #d4d4d4;
   font-size: 13px;
   line-height: 1.4;
+  white-space: pre-line;
   word-break: break-word;
 }
 
